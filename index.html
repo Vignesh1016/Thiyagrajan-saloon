@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Thiyagarajan Saloon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dark: #9e7a2e;
+    --black: #0a0a0a;
+    --dark: #111111;
+    --dark2: #1a1a1a;
+    --dark3: #222222;
+    --dark4: #2e2e2e;
+    --cream: #f5f0e8;
+    --cream2: #ede7d6;
+    --white: #ffffff;
+    --gray: #888888;
+    --gray2: #555555;
+    --radius: 12px;
+    --radius-lg: 20px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    --shadow-gold: 0 4px 24px rgba(201,168,76,0.2);
+    --transition: 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--black);
+    color: var(--white);
+    overflow-x: hidden;
+    line-height: 1.65;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--dark); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 2.5rem;
+    background: rgba(10,10,10,0.88);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(201,168,76,0.12);
+    transition: background var(--transition);
+  }
+  nav.scrolled { background: rgba(10,10,10,0.98); }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.03em;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--white); }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: color var(--transition);
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1.5px;
+    background: var(--gold);
+    transition: width var(--transition);
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-btn {
+    background: var(--gold);
+    color: var(--black);
+    border: none;
+    padding: 0.55rem 1.4rem;
+    border-radius: 50px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all var(--transition);
+    text-decoration: none;
+  }
+  .nav-btn:hover { background: var(--gold-light); transform: translateY(-1px); box-shadow: var(--shadow-gold); }
+
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .hamburger span {
+    width: 24px; height: 2px;
+    background: var(--gold);
+    border-radius: 2px;
+    transition: all var(--transition);
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.25rem; }
+    .hamburger { display: flex; }
+    .nav-links {
+      display: none;
+      position: fixed;
+      top: 65px; left: 0; right: 0;
+      background: rgba(10,10,10,0.98);
+      flex-direction: column;
+      padding: 2rem;
+      gap: 1.5rem;
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+    }
+    .nav-links.open { display: flex; }
+    .nav-btn { display: none; }
+  }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 0 1.5rem;
+    text-align: center;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(201,168,76,0.08) 0%, transparent 70%),
+      linear-gradient(160deg, #0a0a0a 0%, #111111 50%, #0f0a00 100%);
+  }
+
+  .hero-pattern {
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(201,168,76,0.04) 39px, rgba(201,168,76,0.04) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(201,168,76,0.04) 39px, rgba(201,168,76,0.04) 40px);
+  }
+
+  /* Decorative scissors SVG in background */
+  .hero-deco {
+    position: absolute;
+    opacity: 0.03;
+    font-size: 18rem;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%) rotate(-20deg);
+    pointer-events: none;
+    user-select: none;
+    line-height: 1;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 780px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.25);
+    color: var(--gold);
+    padding: 0.4rem 1.1rem;
+    border-radius: 50px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 1.75rem;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1.08;
+    margin-bottom: 1.25rem;
+    animation: fadeUp 0.9s ease 0.15s both;
+  }
+
+  .hero-title .line1 { display: block; color: var(--white); }
+  .hero-title .line2 {
+    display: block;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 50%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    color: rgba(255,255,255,0.6);
+    max-width: 520px;
+    margin: 0 auto 2.25rem;
+    font-weight: 300;
+    animation: fadeUp 0.9s ease 0.3s both;
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+    color: var(--black);
+    padding: 1rem 2.25rem;
+    border-radius: 50px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: all var(--transition);
+    animation: fadeUp 0.9s ease 0.45s both;
+    box-shadow: 0 8px 30px rgba(201,168,76,0.3);
+  }
+  .hero-cta:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 40px rgba(201,168,76,0.45);
+    background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+  }
+
+  .hero-cta2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    border: 1.5px solid rgba(201,168,76,0.35);
+    color: var(--gold);
+    padding: 1rem 2.25rem;
+    border-radius: 50px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    cursor: pointer;
+    background: transparent;
+    transition: all var(--transition);
+    margin-left: 1rem;
+    animation: fadeUp 0.9s ease 0.55s both;
+  }
+  .hero-cta2:hover {
+    background: rgba(201,168,76,0.08);
+    border-color: var(--gold);
+    transform: translateY(-3px);
+  }
+
+  .hero-btns { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+
+  .hero-stats {
+    display: flex;
+    gap: 2.5rem;
+    justify-content: center;
+    margin-top: 3.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    animation: fadeUp 0.9s ease 0.7s both;
+    flex-wrap: wrap;
+    gap: 2rem;
+  }
+  .stat-item { text-align: center; }
+  .stat-num {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    display: block;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.45);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 0.3rem;
+  }
+
+  /* ── SECTION STYLES ── */
+  section { padding: 5.5rem 1.5rem; }
+
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--gold);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .section-label::before, .section-label::after {
+    content: '';
+    width: 28px; height: 1px;
+    background: var(--gold);
+    opacity: 0.5;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+  }
+
+  .section-desc {
+    color: rgba(255,255,255,0.55);
+    font-size: 1rem;
+    max-width: 520px;
+    font-weight: 300;
+  }
+
+  /* ── ABOUT ── */
+  #about { background: var(--dark); }
+
+  .about-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .about-visual {
+    position: relative;
+  }
+
+  .about-card-main {
+    background: var(--dark2);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .about-card-main::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .barber-icon-big {
+    font-size: 5rem;
+    display: block;
+    margin-bottom: 1.5rem;
+    filter: drop-shadow(0 4px 12px rgba(201,168,76,0.3));
+  }
+
+  .about-card-main p {
+    color: rgba(255,255,255,0.65);
+    font-size: 0.95rem;
+    line-height: 1.8;
+    font-style: italic;
+  }
+
+  .about-float-card {
+    position: absolute;
+    bottom: -1.5rem;
+    right: -1.5rem;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+    color: var(--black);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.5rem;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .about-float-card strong {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .about-float-card span {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    opacity: 0.8;
+    margin-top: 0.2rem;
+    display: block;
+  }
+
+  .about-features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .about-feat {
+    background: var(--dark3);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    transition: border-color var(--transition), transform var(--transition);
+  }
+  .about-feat:hover {
+    border-color: rgba(201,168,76,0.25);
+    transform: translateY(-2px);
+  }
+  .feat-icon { font-size: 1.4rem; flex-shrink: 0; }
+  .feat-text strong {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+    color: var(--cream2);
+  }
+  .feat-text span { font-size: 0.78rem; color: rgba(255,255,255,0.4); }
+
+  @media (max-width: 768px) {
+    .about-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+    .about-float-card { right: 0; bottom: -1rem; }
+  }
+
+  /* ── SERVICES ── */
+  #services { background: var(--black); }
+
+  .services-inner { max-width: 1100px; margin: 0 auto; }
+  .services-header { text-align: center; margin-bottom: 3.5rem; }
+  .services-header .section-desc { margin: 0 auto; }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .service-card {
+    background: var(--dark2);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    transition: all var(--transition);
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 0;
+    background: linear-gradient(0deg, rgba(201,168,76,0.06) 0%, transparent 100%);
+    transition: height var(--transition);
+  }
+  .service-card:hover {
+    border-color: rgba(201,168,76,0.3);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.35), var(--shadow-gold);
+  }
+  .service-card:hover::before { height: 100%; }
+
+  .svc-icon {
+    width: 54px; height: 54px;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+    flex-shrink: 0;
+    transition: all var(--transition);
+  }
+  .service-card:hover .svc-icon {
+    background: rgba(201,168,76,0.18);
+    border-color: rgba(201,168,76,0.4);
+    transform: scale(1.08);
+  }
+
+  .svc-info { flex: 1; }
+  .svc-name {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--cream);
+    margin-bottom: 0.25rem;
+    line-height: 1.3;
+  }
+  .svc-desc { font-size: 0.78rem; color: rgba(255,255,255,0.4); }
+
+  .svc-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+
+  /* Admin services section */
+  .admin-services-edit { display: none; }
+  .admin-active .admin-services-edit { display: block; }
+
+  /* ── LOCATION ── */
+  #location { background: var(--dark); }
+
+  .location-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .location-info .section-label { margin-bottom: 1rem; }
+  .location-info .section-title { margin-bottom: 1.25rem; }
+
+  .address-block {
+    background: var(--dark3);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-bottom: 1.25rem;
+  }
+  .address-icon {
+    width: 42px; height: 42px;
+    background: rgba(201,168,76,0.12);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .address-text strong { display: block; color: var(--gold); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.3rem; }
+  .address-text span { color: rgba(255,255,255,0.7); font-size: 0.95rem; line-height: 1.6; }
+
+  .hours-block {
+    background: var(--dark3);
+    border: 1px solid rgba(201,168,76,0.1);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .map-placeholder {
+    background: var(--dark2);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: var(--radius-lg);
+    height: 340px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .map-placeholder::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(201,168,76,0.06) 0%, transparent 65%),
+      repeating-linear-gradient(0deg, transparent, transparent 24px, rgba(255,255,255,0.02) 24px, rgba(255,255,255,0.02) 25px),
+      repeating-linear-gradient(90deg, transparent, transparent 24px, rgba(255,255,255,0.02) 24px, rgba(255,255,255,0.02) 25px);
+  }
+  .map-pin-anim {
+    font-size: 3rem;
+    animation: pinBounce 2s ease-in-out infinite;
+    position: relative;
+    z-index: 1;
+  }
+  @keyframes pinBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .map-placeholder p {
+    position: relative;
+    z-index: 1;
+    color: rgba(255,255,255,0.45);
+    font-size: 0.88rem;
+    text-align: center;
+    padding: 0 2rem;
+    line-height: 1.6;
+  }
+  .map-placeholder strong { color: var(--gold-light); display: block; margin-bottom: 0.3rem; font-size: 1rem; }
+
+  @media (max-width: 768px) {
+    .location-inner { grid-template-columns: 1fr; }
+  }
+
+  /* ── BILLING ── */
+  #billing { background: var(--black); }
+
+  .billing-inner { max-width: 760px; margin: 0 auto; }
+  .billing-header { text-align: center; margin-bottom: 3rem; }
+  .billing-header .section-desc { margin: 0 auto; }
+
+  .billing-form-card {
+    background: var(--dark2);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .billing-form-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), var(--gold-light), var(--gold), transparent);
+  }
+
+  .form-row { margin-bottom: 1.5rem; }
+  .form-label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 0.6rem;
+  }
+  .form-input, .form-select {
+    width: 100%;
+    background: var(--dark3);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius);
+    padding: 0.85rem 1.1rem;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    transition: border-color var(--transition), box-shadow var(--transition);
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .form-input:focus, .form-select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.12);
+  }
+  .form-select option { background: var(--dark3); }
+
+  .price-preview {
+    background: var(--dark3);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+  .price-preview span { color: rgba(255,255,255,0.5); font-size: 0.88rem; }
+  .price-preview strong {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--gold);
+  }
+
+  .btn-generate {
+    width: 100%;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+    color: var(--black);
+    border: none;
+    padding: 1rem;
+    border-radius: var(--radius);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all var(--transition);
+    box-shadow: 0 6px 24px rgba(201,168,76,0.25);
+  }
+  .btn-generate:hover {
+    background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 32px rgba(201,168,76,0.4);
+  }
+
+  /* INVOICE */
+  .invoice-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    backdrop-filter: blur(8px);
+  }
+  .invoice-overlay.open { display: flex; }
+
+  .invoice-box {
+    background: var(--white);
+    color: var(--black);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 480px;
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .inv-close {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    background: var(--dark4);
+    color: var(--white);
+    border: none;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: background var(--transition);
+  }
+  .inv-close:hover { background: #444; }
+
+  .inv-header { text-align: center; padding-bottom: 1.5rem; border-bottom: 2px solid var(--gold); margin-bottom: 1.5rem; }
+  .inv-salon-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--black);
+    margin-bottom: 0.3rem;
+  }
+  .inv-salon-name span { color: var(--gold-dark); }
+  .inv-location { font-size: 0.8rem; color: var(--gray); }
+
+  .inv-badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--black);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.8rem;
+    border-radius: 50px;
+    margin-top: 0.75rem;
+  }
+
+  .inv-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0.6rem 0;
+    border-bottom: 1px dashed #e0e0e0;
+    font-size: 0.9rem;
+  }
+  .inv-row:last-of-type { border-bottom: none; }
+  .inv-row .label { color: var(--gray2); font-weight: 500; }
+  .inv-row .value { font-weight: 600; color: var(--black); text-align: right; }
+
+  .inv-total {
+    background: #f9f5ed;
+    border: 1px solid #e8c97a;
+    border-radius: var(--radius);
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 1.25rem 0;
+  }
+  .inv-total .label { font-weight: 700; font-size: 1rem; }
+  .inv-total .value {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--gold-dark);
+  }
+
+  .inv-thank {
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--gray2);
+    margin-bottom: 0.5rem;
+  }
+  .inv-footer-txt { text-align: center; font-size: 0.72rem; color: #aaa; }
+
+  .btn-pdf {
+    width: 100%;
+    background: var(--black);
+    color: var(--white);
+    border: none;
+    padding: 0.85rem;
+    border-radius: var(--radius);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 1.25rem;
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    transition: background var(--transition);
+  }
+  .btn-pdf:hover { background: var(--dark4); }
+
+  /* ── ADMIN ── */
+  #admin { background: var(--dark); }
+
+  .admin-inner { max-width: 700px; margin: 0 auto; }
+  .admin-header { text-align: center; margin-bottom: 3rem; }
+
+  .admin-login-card {
+    background: var(--dark2);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .admin-login-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .admin-panel { display: none; }
+  .admin-panel.open { display: block; }
+
+  .admin-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .admin-panel-header h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--gold);
+  }
+
+  .btn-logout {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.6);
+    padding: 0.45rem 1rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .btn-logout:hover { border-color: rgba(255,80,80,0.4); color: #ff7070; }
+
+  .admin-add-form {
+    background: var(--dark3);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .admin-add-form h4 { font-size: 0.9rem; color: var(--gold); margin-bottom: 1.25rem; text-transform: uppercase; letter-spacing: 0.1em; }
+  .admin-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  @media (max-width: 520px) { .admin-form-row { grid-template-columns: 1fr; } }
+
+  .btn-add {
+    background: var(--gold);
+    color: var(--black);
+    border: none;
+    padding: 0.7rem 1.5rem;
+    border-radius: var(--radius);
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all var(--transition);
+    letter-spacing: 0.05em;
+  }
+  .btn-add:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+  .admin-service-list h4 { font-size: 0.9rem; color: rgba(255,255,255,0.5); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.1em; }
+
+  .admin-svc-item {
+    background: var(--dark3);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: var(--radius);
+    padding: 0.9rem 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.6rem;
+    transition: border-color var(--transition);
+  }
+  .admin-svc-item:hover { border-color: rgba(201,168,76,0.2); }
+  .admin-svc-item .svc-name-edit { flex: 1; font-size: 0.9rem; }
+  .admin-svc-item .svc-price-edit { color: var(--gold); font-weight: 600; font-size: 0.9rem; margin-right: 0.5rem; }
+  .btn-del {
+    background: rgba(255,60,60,0.1);
+    border: 1px solid rgba(255,60,60,0.2);
+    color: #ff7070;
+    border-radius: 8px;
+    width: 30px; height: 30px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all var(--transition);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .btn-del:hover { background: rgba(255,60,60,0.2); }
+
+  .login-error {
+    color: #ff7070;
+    font-size: 0.82rem;
+    margin-top: 0.75rem;
+    display: none;
+    text-align: center;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--black);
+    border-top: 1px solid rgba(201,168,76,0.12);
+    padding: 4rem 1.5rem 2rem;
+  }
+
+  .footer-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.5fr;
+    gap: 3rem;
+    margin-bottom: 3rem;
+  }
+  @media (max-width: 768px) { .footer-inner { grid-template-columns: 1fr; gap: 2rem; } }
+
+  .footer-brand .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+  .footer-brand p { font-size: 0.85rem; color: rgba(255,255,255,0.4); line-height: 1.7; max-width: 280px; }
+
+  .footer-col h5 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    margin-bottom: 1.25rem;
+    font-weight: 600;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 0.7rem; }
+  .footer-col ul a {
+    color: rgba(255,255,255,0.45);
+    text-decoration: none;
+    font-size: 0.88rem;
+    transition: color var(--transition);
+  }
+  .footer-col ul a:hover { color: var(--gold); }
+
+  .footer-address { color: rgba(255,255,255,0.45); font-size: 0.88rem; line-height: 1.8; }
+  .footer-address span { color: var(--gold); display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.3rem; }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding-top: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .footer-bottom p { font-size: 0.78rem; color: rgba(255,255,255,0.3); }
+  .footer-credit { font-size: 0.78rem; color: rgba(255,255,255,0.3); }
+  .footer-credit span { color: var(--gold); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 2rem; right: 2rem;
+    background: var(--gold);
+    color: var(--black);
+    padding: 0.8rem 1.5rem;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    z-index: 9999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 0 8px 24px rgba(201,168,76,0.3);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── DIVIDER ── */
+  .gold-divider {
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 1rem 0 1.5rem;
+  }
+  .gold-divider.center { margin: 1rem auto 1.5rem; }
+
+  /* ── MOBILE FIXES ── */
+  @media (max-width: 480px) {
+    section { padding: 4rem 1rem; }
+    .hero-cta2 { margin-left: 0; }
+    .billing-form-card, .admin-login-card { padding: 1.5rem; }
+    .invoice-box { padding: 1.75rem 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Thiyagarajan <span>Saloon</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#location">Location</a></li>
+    <li><a href="#billing">Invoice</a></li>
+    <li><a href="#admin">Admin</a></li>
+  </ul>
+  <a href="#services" class="nav-btn">View Services</a>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-pattern"></div>
+  <div class="hero-deco">✂</div>
+  <div class="hero-content">
+    <div class="hero-badge">✦ Professional Grooming Since 2000 ✦</div>
+    <h1 class="hero-title">
+      <span class="line1">Thiyagarajan</span>
+      <span class="line2">Saloon</span>
+    </h1>
+    <p class="hero-sub">Your neighbourhood destination for precision haircuts, expert shaves, and grooming excellence — crafted with care and skill.</p>
+    <div class="hero-btns">
+      <a href="#services" class="hero-cta">✂ View Services</a>
+      <a href="#billing" class="hero-cta2">📄 Get Invoice</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-num">25+</span>
+        <span class="stat-label">Years Experience</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">5K+</span>
+        <span class="stat-label">Happy Customers</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">6</span>
+        <span class="stat-label">Expert Services</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">₹60</span>
+        <span class="stat-label">Starting Price</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-visual reveal">
+      <div class="about-card-main">
+        <span class="barber-icon-big">💈</span>
+        <p>"We believe every customer deserves to look and feel their very best. Our skilled hands and sharp tools are dedicated to your grooming satisfaction."</p>
+        <p style="margin-top:1rem;">— <strong style="color:var(--gold)">Thiyagarajan</strong>, Master Barber</p>
+      </div>
+      <div class="about-float-card">
+        <strong>25+</strong>
+        <span>Years of Trust</span>
+      </div>
+    </div>
+    <div class="about-text reveal" style="transition-delay:0.15s">
+      <div class="section-label">About Us</div>
+      <h2 class="section-title">Where Tradition Meets <span style="color:var(--gold)">Precision</span></h2>
+      <div class="gold-divider"></div>
+      <p class="section-desc" style="max-width:100%; margin-bottom:1.5rem;">
+        Located at the heart of Markkampatti, Thiyagarajan Saloon has been a trusted name in grooming for over two decades. We combine time-honoured barbering techniques with attentive, personalised service — because you deserve nothing less.
+      </p>
+      <p style="color:rgba(255,255,255,0.45); font-size:0.92rem; margin-bottom:2rem; line-height:1.8;">
+        From a clean shave to a complete style transformation, our experienced team treats every visit as a unique opportunity to make you look sharp and feel confident.
+      </p>
+      <div class="about-features">
+        <div class="about-feat">
+          <div class="feat-icon">✂️</div>
+          <div class="feat-text">
+            <strong>Expert Barbers</strong>
+            <span>Decades of skill</span>
+          </div>
+        </div>
+        <div class="about-feat">
+          <div class="feat-icon">✨</div>
+          <div class="feat-text">
+            <strong>Premium Quality</strong>
+            <span>Best tools & care</span>
+          </div>
+        </div>
+        <div class="about-feat">
+          <div class="feat-icon">💰</div>
+          <div class="feat-text">
+            <strong>Fair Pricing</strong>
+            <span>Affordable rates</span>
+          </div>
+        </div>
+        <div class="about-feat">
+          <div class="feat-icon">😊</div>
+          <div class="feat-text">
+            <strong>100% Satisfaction</strong>
+            <span>Your happiness first</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-inner">
+    <div class="services-header reveal">
+      <div class="section-label">Our Services</div>
+      <h2 class="section-title">Premium Grooming <span style="color:var(--gold)">Menu</span></h2>
+      <div class="gold-divider center"></div>
+      <p class="section-desc">Every service is delivered with care, precision, and professional expertise. Pick what suits you best.</p>
+    </div>
+    <div class="services-grid" id="servicesGrid">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- LOCATION -->
+<section id="location">
+  <div class="location-inner">
+    <div class="location-info reveal">
+      <div class="section-label">Find Us</div>
+      <h2 class="section-title">Visit Our <span style="color:var(--gold)">Saloon</span></h2>
+      <div class="gold-divider"></div>
+      <div class="address-block">
+        <div class="address-icon">📍</div>
+        <div class="address-text">
+          <strong>Address</strong>
+          <span>Pallapatti Main Road,<br>Markkampatti – 624712,<br>Tamil Nadu, India</span>
+        </div>
+      </div>
+      <div class="hours-block">
+        <div class="address-icon">🕐</div>
+        <div class="address-text">
+          <strong>Working Hours</strong>
+          <span>Mon – Sat: 8:00 AM – 7:00 PM<br>Sunday: 8:00 AM – 7:00 PM</span>
+        </div>
+      </div>
+    </div>
+    <div class="reveal" style="transition-delay:0.2s">
+      <div class="map-placeholder">
+        <div class="map-pin-anim">📍</div>
+        <p>
+          <strong>Thiyagarajan Saloon</strong>
+          Pallapatti Main Road, Markkampatti – 624712<br>
+          Tamil Nadu, India
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BILLING -->
+<section id="billing">
+  <div class="billing-inner">
+    <div class="billing-header reveal">
+      <div class="section-label">Invoice Generator</div>
+      <h2 class="section-title">Generate Your <span style="color:var(--gold)">Bill</span></h2>
+      <div class="gold-divider center"></div>
+      <p class="section-desc">Select your service and download a professional invoice in seconds.</p>
+    </div>
+    <div class="billing-form-card reveal" style="transition-delay:0.15s">
+      <div class="form-row">
+        <label class="form-label">Customer Name</label>
+        <input class="form-input" id="custName" type="text" placeholder="Enter your name"/>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Date</label>
+        <input class="form-input" id="billDate" type="text" readonly/>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Select Service</label>
+        <select class="form-select" id="billService" onchange="updatePrice()">
+          <option value="">— Choose a service —</option>
+        </select>
+      </div>
+      <div class="price-preview">
+        <span>Service Amount</span>
+        <strong id="priceDisplay">₹ —</strong>
+      </div>
+      <button class="btn-generate" onclick="generateInvoice()">📄 Generate Invoice</button>
+    </div>
+  </div>
+</section>
+
+<!-- INVOICE MODAL -->
+<div class="invoice-overlay" id="invoiceOverlay" onclick="closeInvoiceOutside(event)">
+  <div class="invoice-box" id="invoiceBox">
+    <button class="inv-close" onclick="closeInvoice()">✕</button>
+    <div class="inv-header">
+      <div class="inv-salon-name">Thiyagarajan <span>Saloon</span></div>
+      <div class="inv-location">📍 Pallapatti Main Road, Markkampatti – 624712</div>
+      <div class="inv-badge">Invoice</div>
+    </div>
+    <div id="invRows"></div>
+    <div class="inv-total">
+      <span class="label">Total Amount</span>
+      <span class="value" id="invTotal"></span>
+    </div>
+    <p class="inv-thank" id="invThank"></p>
+    <p class="inv-footer-txt">@Thiyagarajan Saloon</p>
+    <button class="btn-pdf" onclick="downloadPDF()">⬇ Download as PDF</button>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<section id="admin">
+  <div class="admin-inner">
+    <div class="admin-header reveal">
+      <div class="section-label">Admin Panel</div>
+      <h2 class="section-title">Manage <span style="color:var(--gold)">Services</span></h2>
+      <div class="gold-divider center"></div>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div class="admin-login-card reveal" style="transition-delay:0.1s" id="adminLoginCard">
+      <div id="loginForm">
+        <div class="form-row">
+          <label class="form-label">Username</label>
+          <input class="form-input" id="adminUser" type="text" placeholder="Enter username"/>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Password</label>
+          <input class="form-input" id="adminPass" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')adminLogin()"/>
+        </div>
+        <button class="btn-generate" onclick="adminLogin()">🔐 Login to Admin</button>
+        <div class="login-error" id="loginError">❌ Invalid credentials. Please try again.</div>
+      </div>
+
+      <!-- ADMIN PANEL -->
+      <div class="admin-panel" id="adminPanel">
+        <div class="admin-panel-header">
+          <h3>🛠 Admin Panel — Services</h3>
+          <button class="btn-logout" onclick="adminLogout()">Logout</button>
+        </div>
+        <div class="admin-add-form">
+          <h4>➕ Add New Service</h4>
+          <div class="admin-form-row">
+            <div>
+              <label class="form-label">Service Name</label>
+              <input class="form-input" id="newSvcName" type="text" placeholder="e.g. Beard Trim"/>
+            </div>
+            <div>
+              <label class="form-label">Price (₹)</label>
+              <input class="form-input" id="newSvcPrice" type="number" placeholder="e.g. 80"/>
+            </div>
+          </div>
+          <button class="btn-add" onclick="addService()">✚ Add Service</button>
+        </div>
+        <div class="admin-service-list">
+          <h4>Current Services</h4>
+          <div id="adminSvcList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="logo">Thiyagarajan Saloon</span>
+      <p>A trusted grooming destination in Markkampatti, dedicated to quality, precision, and customer satisfaction since 2000.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Quick Links</h5>
+      <ul>
+        <li><a href="#hero">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#location">Location</a></li>
+        <li><a href="#billing">Invoice</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Contact</h5>
+      <div class="footer-address">
+        <span>Address</span>
+        Pallapatti Main Road,<br>
+        Markkampatti – 624712,<br>
+        Tamil Nadu, India
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Thiyagarajan Saloon. All Rights Reserved.</p>
+    <p class="footer-credit">Designed & Developed by <span>Vignesh</span></p>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ─── DEFAULT SERVICES ─── */
+const DEFAULT_SERVICES = [
+  { id: 1, name: "Shaving",                         icon: "🪒", price: 60  },
+  { id: 2, name: "Haircut",                          icon: "✂️", price: 100 },
+  { id: 3, name: "Trimming (Shaped)",                icon: "💈", price: 60  },
+  { id: 4, name: "Haircut & Trimming",               icon: "✂️", price: 150 },
+  { id: 5, name: "Haircut & Shaving",                icon: "🪒", price: 150 },
+  { id: 6, name: "Haircut & Shaving & Dye (Black)",  icon: "✂️", price: 200 },
+];
+
+function getServices() {
+  const stored = localStorage.getItem('ts_services');
+  return stored ? JSON.parse(stored) : DEFAULT_SERVICES;
+}
+function saveServices(svcs) {
+  localStorage.setItem('ts_services', JSON.stringify(svcs));
+}
+
+/* ─── RENDER SERVICES ─── */
+function renderServices() {
+  const svcs = getServices();
+  const grid = document.getElementById('servicesGrid');
+  grid.innerHTML = svcs.map(s => `
+    <div class="service-card reveal">
+      <div class="svc-icon">${s.icon || '✂️'}</div>
+      <div class="svc-info">
+        <div class="svc-name">${s.name}</div>
+        <div class="svc-desc">Professional service</div>
+      </div>
+      <div class="svc-price">₹${s.price}</div>
+    </div>
+  `).join('');
+  // Re-observe new cards
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Also update billing dropdown
+  const sel = document.getElementById('billService');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— Choose a service —</option>' +
+    svcs.map(s => `<option value="${s.id}" data-price="${s.price}">${s.name} — ₹${s.price}</option>`).join('');
+  if (cur) sel.value = cur;
+}
+
+/* ─── BILLING ─── */
+function setDate() {
+  const d = new Date();
+  const opts = { day:'2-digit', month:'long', year:'numeric' };
+  document.getElementById('billDate').value = d.toLocaleDateString('en-IN', opts);
+}
+function updatePrice() {
+  const sel = document.getElementById('billService');
+  const opt = sel.options[sel.selectedIndex];
+  const price = opt ? opt.getAttribute('data-price') : null;
+  document.getElementById('priceDisplay').textContent = price ? `₹ ${price}` : '₹ —';
+}
+
+function generateInvoice() {
+  const name = document.getElementById('custName').value.trim();
+  const date = document.getElementById('billDate').value;
+  const sel  = document.getElementById('billService');
+  const opt  = sel.options[sel.selectedIndex];
+
+  if (!name) { showToast('⚠️ Please enter customer name'); return; }
+  if (!sel.value) { showToast('⚠️ Please select a service'); return; }
+
+  const svcName  = opt.text.split(' — ')[0];
+  const price    = opt.getAttribute('data-price');
+  const invNum   = 'TS' + Date.now().toString().slice(-6);
+
+  document.getElementById('invRows').innerHTML = `
+    <div class="inv-row"><span class="label">Invoice No.</span><span class="value">#${invNum}</span></div>
+    <div class="inv-row"><span class="label">Customer</span><span class="value">${name}</span></div>
+    <div class="inv-row"><span class="label">Date</span><span class="value">${date}</span></div>
+    <div class="inv-row"><span class="label">Service</span><span class="value">${svcName}</span></div>
+    <div class="inv-row"><span class="label">Price</span><span class="value">₹${price}</span></div>
+  `;
+  document.getElementById('invTotal').textContent = `₹${price}`;
+  document.getElementById('invThank').textContent = 'Thank you 🤝 Visit Again!';
+  document.getElementById('invoiceOverlay').classList.add('open');
+}
+
+function closeInvoice() {
+  document.getElementById('invoiceOverlay').classList.remove('open');
+}
+function closeInvoiceOutside(e) {
+  if (e.target === document.getElementById('invoiceOverlay')) closeInvoice();
+}
+
+function downloadPDF() {
+  // Safely get jsPDF constructor from multiple possible locations
+  let JsPDF = null;
+  if (window.jspdf && window.jspdf.jsPDF) {
+    JsPDF = window.jspdf.jsPDF;
+  } else if (window.jsPDF) {
+    JsPDF = window.jsPDF;
+  } else {
+    showToast('⚠️ PDF library not loaded yet. Please wait and try again.');
+    return;
+  }
+
+  const rows = document.querySelectorAll('#invRows .inv-row');
+  let data = {};
+  rows.forEach(r => {
+    const k = r.querySelector('.label').textContent.trim();
+    const v = r.querySelector('.value').textContent.trim();
+    data[k] = v;
+  });
+  const total = document.getElementById('invTotal').textContent.trim();
+  const custName = data['Customer'] || 'Customer';
+
+  try {
+    const doc = new JsPDF({ unit: 'mm', format: 'a5' });
+    const W = 148; // A5 width in mm
+
+    // ── Gold header bar ──
+    doc.setFillColor(201, 168, 76);
+    doc.rect(0, 0, W, 24, 'F');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(17);
+    doc.setTextColor(10, 10, 10);
+    doc.text('Thiyagarajan Saloon', W / 2, 11, { align: 'center' });
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(40, 30, 0);
+    doc.text('Pallapatti Main Road, Markkampatti - 624712, Tamil Nadu', W / 2, 18, { align: 'center' });
+
+    // ── INVOICE label ──
+    doc.setFillColor(25, 25, 25);
+    doc.roundedRect(W/2 - 22, 26, 44, 9, 2.5, 2.5, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(201, 168, 76);
+    doc.text('INVOICE', W / 2, 32.2, { align: 'center' });
+
+    // ── Divider ──
+    doc.setDrawColor(201, 168, 76);
+    doc.setLineWidth(0.4);
+    doc.line(14, 38, W - 14, 38);
+
+    // ── Row data ──
+    const rowItems = [
+      ['Invoice No.', data['Invoice No.'] || '—'],
+      ['Customer',   custName],
+      ['Date',       data['Date'] || '—'],
+      ['Service',    data['Service'] || '—'],
+      ['Amount',     data['Price'] || total],
+    ];
+
+    let y = 47;
+    doc.setFontSize(9);
+    rowItems.forEach(([k, v]) => {
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(130, 130, 130);
+      doc.text(k, 16, y);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(20, 20, 20);
+      // Wrap long service names
+      const maxW = 75;
+      const lines = doc.splitTextToSize(v, maxW);
+      doc.text(lines, W - 16, y, { align: 'right' });
+
+      doc.setDrawColor(225, 225, 225);
+      doc.setLineWidth(0.2);
+      const rowH = lines.length > 1 ? lines.length * 5 + 2 : 5;
+      doc.line(14, y + 3, W - 14, y + 3);
+      y += rowH + 5;
+    });
+
+    // ── Total box ──
+    y += 2;
+    doc.setFillColor(252, 248, 236);
+    doc.roundedRect(13, y, W - 26, 16, 3, 3, 'F');
+    doc.setDrawColor(201, 168, 76);
+    doc.setLineWidth(0.5);
+    doc.roundedRect(13, y, W - 26, 16, 3, 3, 'S');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(30, 30, 30);
+    doc.text('Total Amount', 20, y + 10);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.setTextColor(158, 110, 30);
+    doc.text(total, W - 18, y + 10, { align: 'right' });
+
+    // ── Thank you ──
+    y += 24;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(50, 50, 50);
+    doc.text('Thank you!  Visit Again  :)', W / 2, y, { align: 'center' });
+
+    // ── Footer ──
+    const pageH = 210; // A5 height
+    doc.setFillColor(15, 15, 15);
+    doc.rect(0, pageH - 10, W, 10, 'F');
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.5);
+    doc.setTextColor(201, 168, 76);
+    doc.text('@Thiyagarajan Saloon  |  Designed & Developed by Vignesh', W / 2, pageH - 4, { align: 'center' });
+
+    // ── Save ──
+    doc.save('Invoice_' + custName.replace(/\s+/g, '_') + '_' + Date.now() + '.pdf');
+    showToast('✅ Invoice downloaded successfully!');
+  } catch (err) {
+    console.error('PDF error:', err);
+    showToast('❌ PDF error: ' + err.message);
+  }
+}
+
+/* ─── ADMIN ─── */
+let isAdmin = false;
+
+function adminLogin() {
+  const u = document.getElementById('adminUser').value;
+  const p = document.getElementById('adminPass').value;
+  if (u === 'vicky' && p === 'vicky10') {
+    isAdmin = true;
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('adminPanel').classList.add('open');
+    renderAdminList();
+    showToast('✅ Logged in as Admin');
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+  }
+}
+
+function adminLogout() {
+  isAdmin = false;
+  document.getElementById('loginForm').style.display = 'block';
+  document.getElementById('adminPanel').classList.remove('open');
+  document.getElementById('adminUser').value = '';
+  document.getElementById('adminPass').value = '';
+  document.getElementById('loginError').style.display = 'none';
+  showToast('👋 Logged out');
+}
+
+function renderAdminList() {
+  const svcs = getServices();
+  const el = document.getElementById('adminSvcList');
+  if (!svcs.length) { el.innerHTML = '<p style="color:rgba(255,255,255,0.3);font-size:0.85rem;">No services yet.</p>'; return; }
+  el.innerHTML = svcs.map(s => `
+    <div class="admin-svc-item">
+      <span style="font-size:1.2rem">${s.icon||'✂️'}</span>
+      <span class="svc-name-edit">${s.name}</span>
+      <span class="svc-price-edit">₹${s.price}</span>
+      <button class="btn-del" onclick="deleteService(${s.id})" title="Delete">✕</button>
+    </div>
+  `).join('');
+}
+
+function addService() {
+  const name  = document.getElementById('newSvcName').value.trim();
+  const price = parseInt(document.getElementById('newSvcPrice').value);
+  if (!name || !price || price <= 0) { showToast('⚠️ Enter valid name & price'); return; }
+  const svcs = getServices();
+  const newId = svcs.length ? Math.max(...svcs.map(s=>s.id)) + 1 : 1;
+  svcs.push({ id: newId, name, icon: '✂️', price });
+  saveServices(svcs);
+  document.getElementById('newSvcName').value = '';
+  document.getElementById('newSvcPrice').value = '';
+  renderServices();
+  renderAdminList();
+  showToast('✅ Service added!');
+}
+
+function deleteService(id) {
+  if (!confirm('Delete this service?')) return;
+  let svcs = getServices().filter(s => s.id !== id);
+  saveServices(svcs);
+  renderServices();
+  renderAdminList();
+  showToast('🗑️ Service deleted');
+}
+
+/* ─── NAV ─── */
+function toggleMenu() {
+  document.getElementById('navLinks').classList.toggle('open');
+}
+
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+  // close mobile menu on scroll
+  document.getElementById('navLinks').classList.remove('open');
+});
+
+/* ─── INTERSECTION OBSERVER ─── */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold: 0.12 });
+
+/* ─── TOAST ─── */
+let toastTimer;
+function showToast(msg) {
+  clearTimeout(toastTimer);
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ─── INIT ─── */
+document.addEventListener('DOMContentLoaded', () => {
+  // Clear old cached services so corrected defaults (scissors icon) take effect
+  const stored = localStorage.getItem('ts_services');
+  if (stored) {
+    try {
+      const parsed = JSON.parse(stored);
+      // If any service still has the old black heart icon, reset to defaults
+      if (parsed.some(s => s.icon === '🖤')) {
+        localStorage.removeItem('ts_services');
+      }
+    } catch(e) { localStorage.removeItem('ts_services'); }
+  }
+  setDate();
+  renderServices();
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+});
+</script>
+</body>
+</html>
